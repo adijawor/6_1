@@ -30,6 +30,7 @@ class Main {
                     case 4: exercise4(); break;
                     case 5: exercise5(); break;
                     case 6: exercise6(); break;
+                    case 7: exercise7(); break;
                     default: return;
                 }
             } catch (IOException e) {
@@ -49,6 +50,7 @@ class Main {
             System.out.println("4 - aby usunąć studenta po numerze albumu");
             System.out.println("5 - aby zaktualizować studenta po numerze albumu");
             System.out.println("6 - aby wyświetlić posortowaną listę studentów");
+            System.out.println("7 - aby filtrować studentów");
             System.out.println("0 - aby wyjść z programu");
 
             String line = scan.nextLine().trim();
@@ -128,6 +130,23 @@ class Main {
                 return date;
             } catch (DateTimeParseException | WrongDateOfBirth e) {
                 System.out.println("Błędna data urodzenia! Wymagany format YYYY-MM-DD oraz poprawna data.");
+            }
+        }
+    }
+
+    private static int readIntInRange(String prompt, int min, int max) {
+        while (true) {
+            System.out.println(prompt);
+            String input = scan.nextLine().trim();
+            try {
+                int value = Integer.parseInt(input);
+                if (value < min || value > max) {
+                    System.out.println("Błąd: podaj liczbę całkowitą z zakresu " + min + "–" + max + ".");
+                    continue;
+                }
+                return value;
+            } catch (NumberFormatException e) {
+                System.out.println("Błąd: podaj poprawną liczbę całkowitą.");
             }
         }
     }
@@ -262,6 +281,28 @@ class Main {
             return;
         }
         for (Student current : sorted) {
+            System.out.println(current.ToString());
+        }
+    }
+
+    public static void exercise7() throws IOException {
+        int minAge;
+        int maxAge;
+        while (true) {
+            minAge = readIntInRange("Podaj minimalny wiek (0-120): ", 0, 120);
+            maxAge = readIntInRange("Podaj maksymalny wiek (0-120): ", 0, 120);
+            if (minAge <= maxAge) {
+                break;
+            }
+            System.out.println("Błąd: minimalny wiek nie może być większy od maksymalnego. Spróbuj ponownie.");
+        }
+
+        ArrayList<Student> filtered = (new Service()).filterStudentsByAge(minAge, maxAge);
+        if (filtered.isEmpty()) {
+            System.out.println("Brak studentów w podanym przedziale wiekowym.");
+            return;
+        }
+        for (Student current : filtered) {
             System.out.println(current.ToString());
         }
     }

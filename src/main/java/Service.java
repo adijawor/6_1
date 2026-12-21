@@ -1,12 +1,12 @@
-import java.util.Collection;
-import java.util.ArrayList;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
-import java.util.Comparator;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
 
 public class Service {
 
@@ -29,17 +29,9 @@ public class Service {
             b.newLine();
         }
     }
-    
-    public ArrayList<Student> getSortedStudents(Comparator<Student> comparator) throws IOException {
-        ArrayList<Student> students = new ArrayList<>(this.getStudents());
-        if (comparator != null) {
-            students.sort(comparator);
-        }
-        return students;
-    }
 
     public Collection<Student> getStudents() throws IOException {
-        ArrayList<Student> ret = new ArrayList<Student>();
+        ArrayList<Student> ret = new ArrayList<>();
         File file = new File(DB_FILE);
         if (!file.exists()) {
             return ret;
@@ -67,7 +59,7 @@ public class Service {
     }
 
     public boolean deleteStudentByAlbumNumber(String albumNumber) throws IOException {
-        ArrayList<Student> students = new ArrayList<Student>(this.getStudents());
+        ArrayList<Student> students = new ArrayList<>(this.getStudents());
         boolean removed = students.removeIf(s -> s.getAlbumNumber().equals(albumNumber));
         if (removed) {
             saveAll(students);
@@ -76,7 +68,7 @@ public class Service {
     }
 
     public boolean updateStudentByAlbumNumber(String albumNumber, Student updatedStudent) throws IOException {
-        ArrayList<Student> students = new ArrayList<Student>(this.getStudents());
+        ArrayList<Student> students = new ArrayList<>(this.getStudents());
         int targetIndex = -1;
 
         for (int i = 0; i < students.size(); i++) {
@@ -104,6 +96,30 @@ public class Service {
         students.set(targetIndex, updatedStudent);
         saveAll(students);
         return true;
+    }
+
+    public ArrayList<Student> getSortedStudents(Comparator<Student> comparator) throws IOException {
+        ArrayList<Student> students = new ArrayList<>(this.getStudents());
+        if (comparator != null) {
+            students.sort(comparator);
+        }
+        return students;
+    }
+
+    public ArrayList<Student> filterStudentsByAge(int minAge, int maxAge) throws IOException {
+        if (minAge > maxAge) {
+            throw new IllegalArgumentException("Minimalny wiek nie może być większy od maksymalnego.");
+        }
+
+        ArrayList<Student> result = new ArrayList<>();
+        Collection<Student> students = this.getStudents();
+        for (Student current : students) {
+            int age = current.GetAge();
+            if (age >= minAge && age <= maxAge) {
+                result.add(current);
+            }
+        }
+        return result;
     }
 
     private void saveAll(Collection<Student> students) throws IOException {
