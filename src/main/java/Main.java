@@ -3,7 +3,9 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.Scanner;
 
 class WrongStudentName extends Exception { }
@@ -27,6 +29,7 @@ class Main {
                     case 3: exercise3(); break;
                     case 4: exercise4(); break;
                     case 5: exercise5(); break;
+                    case 6: exercise6(); break;
                     default: return;
                 }
             } catch (IOException e) {
@@ -45,6 +48,7 @@ class Main {
             System.out.println("3 - aby wyszukać studenta po numerze albumu");
             System.out.println("4 - aby usunąć studenta po numerze albumu");
             System.out.println("5 - aby zaktualizować studenta po numerze albumu");
+            System.out.println("6 - aby wyświetlić posortowaną listę studentów");
             System.out.println("0 - aby wyjść z programu");
 
             String line = scan.nextLine().trim();
@@ -190,5 +194,75 @@ class Main {
             System.out.println("Zaktualizowano dane studenta.");
         else
             System.out.println("Nie udało się zaktualizować danych.");
+    }
+
+    public static void exercise6() throws IOException {
+        System.out.println("Wybierz kryterium sortowania:");
+        System.out.println("1 - alfabetycznie według imienia i nazwiska");
+        System.out.println("2 - według wieku - rosnąco");
+        System.out.println("3 - według wieku - malejąco");
+        System.out.println("4 - według numeru albumu");
+
+        Comparator<Student> comparator = null;
+        while (comparator == null) {
+            String choice = scan.nextLine().trim();
+            switch (choice) {
+                case "1":
+                    comparator = new Comparator<Student>() {
+                        @Override
+                        public int compare(Student a, Student b) {
+                            int byName = a.GetName().compareToIgnoreCase(b.GetName());
+                            if (byName != 0) {
+                                return byName;
+                            }
+                            return a.getAlbumNumber().compareToIgnoreCase(b.getAlbumNumber());
+                        }
+                    };
+                    break;
+                case "2":
+                    comparator = new Comparator<Student>() {
+                        @Override
+                        public int compare(Student a, Student b) {
+                            int byAge = Integer.compare(a.GetAge(), b.GetAge());
+                            if (byAge != 0) {
+                                return byAge;
+                            }
+                            return a.getAlbumNumber().compareToIgnoreCase(b.getAlbumNumber());
+                        }
+                    };
+                    break;
+                case "3":
+                    comparator = new Comparator<Student>() {
+                        @Override
+                        public int compare(Student a, Student b) {
+                            int byAge = Integer.compare(b.GetAge(), a.GetAge());
+                            if (byAge != 0) {
+                                return byAge;
+                            }
+                            return a.getAlbumNumber().compareToIgnoreCase(b.getAlbumNumber());
+                        }
+                    };
+                    break;
+                case "4":
+                    comparator = new Comparator<Student>() {
+                        @Override
+                        public int compare(Student a, Student b) {
+                            return a.getAlbumNumber().compareToIgnoreCase(b.getAlbumNumber());
+                        }
+                    };
+                    break;
+                default:
+                    System.out.println("Błędny wybór. Podaj liczbę od 1 do 4:");
+            }
+        }
+
+        ArrayList<Student> sorted = (new Service()).getSortedStudents(comparator);
+        if (sorted.isEmpty()) {
+            System.out.println("Brak studentów do wyświetlenia.");
+            return;
+        }
+        for (Student current : sorted) {
+            System.out.println(current.ToString());
+        }
     }
 }

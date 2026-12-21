@@ -3,6 +3,7 @@ import java.util.ArrayList;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
+import java.util.Comparator;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -27,6 +28,14 @@ public class Service {
             b.append(student.ToString());
             b.newLine();
         }
+    }
+    
+    public ArrayList<Student> getSortedStudents(Comparator<Student> comparator) throws IOException {
+        ArrayList<Student> students = new ArrayList<>(this.getStudents());
+        if (comparator != null) {
+            students.sort(comparator);
+        }
+        return students;
     }
 
     public Collection<Student> getStudents() throws IOException {
