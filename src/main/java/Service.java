@@ -12,11 +12,15 @@ public class Service {
     private static final String DB_FILE = "db.txt";
 
     public void addStudent(Student student) throws IOException {
-        if (student.getAlbumNumber() == null || student.getAlbumNumber().trim().isEmpty()) {
+        if (student == null) {
+            throw new IllegalArgumentException("Brak danych studenta.");
+        }
+        String album = student.getAlbumNumber();
+        if (album == null || album.trim().isEmpty()) {
             throw new IllegalArgumentException("Numer albumu nie może być pusty.");
         }
-        if (findStudentByAlbumNumber(student.getAlbumNumber()) != null) {
-            throw new IllegalArgumentException("Student o numerze albumu " + student.getAlbumNumber() + " już istnieje.");
+        if (findStudentByAlbumNumber(album) != null) {
+            throw new IllegalArgumentException("Student o numerze albumu " + album + " już istnieje.");
         }
 
         try (BufferedWriter b = new BufferedWriter(new FileWriter(DB_FILE, true))) {

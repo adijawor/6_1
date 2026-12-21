@@ -1,9 +1,9 @@
 public class Student {
 
-    private String albumNumber;
-    private String Name;
-    private int Age;
-    private String Date;
+    private final String albumNumber;
+    private final String Name;
+    private final int Age;
+    private final String Date;
 
     public Student(String albumNumber, String name, int age, String date) {
         this.albumNumber = albumNumber;
