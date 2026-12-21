@@ -7,10 +7,12 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.Locale;
 
 public class Service {
 
     private static final String DB_FILE = "db.txt";
+    private static final String REPORT_FILE = "report.txt";
 
     public void addStudent(Student student) throws IOException {
         if (student == null) {
@@ -120,6 +122,93 @@ public class Service {
             }
         }
         return result;
+    }
+
+    public String generateReport() throws IOException {
+        ArrayList<Student> students = new ArrayList<>(this.getStudents());
+        StringBuilder sb = new StringBuilder();
+        sb.append("=== RAPORT STUDENTÓW ===").append(System.lineSeparator());
+        sb.append("Liczba wszystkich studentów: ").append(students.size()).append(System.lineSeparator());
+
+        if (students.isEmpty()) {
+            sb.append("Baza danych jest pusta.").append(System.lineSeparator());
+            sb.append("Średni wiek: brak danych").append(System.lineSeparator());
+            sb.append("Najmłodszy student: brak danych").append(System.lineSeparator());
+            sb.append("Najstarszy student: brak danych").append(System.lineSeparator());
+            sb.append("Liczba studentów poniżej 25 lat: 0").append(System.lineSeparator());
+            String content = sb.toString();
+            saveReportToFile(content);
+            return content;
+        }
+
+        ArrayList<Student> validStudents = new ArrayList<>();
+        for (Student s : students) {
+            if (s.GetAge() >= 0) {
+                validStudents.add(s);
+            }
+        }
+
+        if (validStudents.isEmpty()) {
+            sb.append("Brak poprawnych danych o wieku studentów.").append(System.lineSeparator());
+            String content = sb.toString();
+            saveReportToFile(content);
+            return content;
+        }
+
+        int sumAge = 0;
+        int minAge = validStudents.get(0).GetAge();
+        int maxAge = validStudents.get(0).GetAge();
+        int under25Count = 0;
+
+        for (Student s : validStudents) {
+            int age = s.GetAge();
+            sumAge += age;
+            if (age < minAge) {
+                minAge = age;
+            }
+            if (age > maxAge) {
+                maxAge = age;
+            }
+            if (age < 25) {
+                under25Count++;
+            }
+        }
+
+        double avgAge = (double) sumAge / validStudents.size();
+
+        ArrayList<Student> youngest = new ArrayList<>();
+        ArrayList<Student> oldest = new ArrayList<>();
+        for (Student s : validStudents) {
+            if (s.GetAge() == minAge) {
+                youngest.add(s);
+            }
+            if (s.GetAge() == maxAge) {
+                oldest.add(s);
+            }
+        }
+
+        sb.append(String.format(Locale.US, "Średni wiek studentów: %.2f", avgAge)).append(System.lineSeparator());
+        sb.append("Najmłodszy student (wiek ").append(minAge).append("):").append(System.lineSeparator());
+        for (Student s : youngest) {
+            sb.append("  - ").append(s.ToString()).append(System.lineSeparator());
+        }
+
+        sb.append("Najstarszy student (wiek ").append(maxAge).append("):").append(System.lineSeparator());
+        for (Student s : oldest) {
+            sb.append("  - ").append(s.ToString()).append(System.lineSeparator());
+        }
+
+        sb.append("Liczba studentów w wieku poniżej 25 lat: ").append(under25Count).append(System.lineSeparator());
+
+        String content = sb.toString();
+        saveReportToFile(content);
+        return content;
+    }
+
+    private void saveReportToFile(String content) throws IOException {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(REPORT_FILE, false))) {
+            writer.write(content);
+        }
     }
 
     private void saveAll(Collection<Student> students) throws IOException {

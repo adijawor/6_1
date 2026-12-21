@@ -31,6 +31,7 @@ class Main {
                     case 5: exercise5(); break;
                     case 6: exercise6(); break;
                     case 7: exercise7(); break;
+                    case 8: exercise8(); break;
                     default: return;
                 }
             } catch (IOException e) {
@@ -51,6 +52,7 @@ class Main {
             System.out.println("5 - aby zaktualizować studenta po numerze albumu");
             System.out.println("6 - aby wyświetlić posortowaną listę studentów");
             System.out.println("7 - aby filtrować studentów");
+            System.out.println("8 - aby wygenerować raport");
             System.out.println("0 - aby wyjść z programu");
 
             String line = scan.nextLine().trim();
@@ -305,5 +307,11 @@ class Main {
         for (Student current : filtered) {
             System.out.println(current.ToString());
         }
+    }
+
+    public static void exercise8() throws IOException {
+        String report = (new Service()).generateReport();
+        System.out.print(report);
+        System.out.println("Raport zapisano do pliku report.txt.");
     }
 }
